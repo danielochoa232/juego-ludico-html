@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Juego Lúdico HTML</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1abc9c, #3498db);
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .pantalla {
+            display: none;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .activa {
+            display: flex;
+        }
+
+        .contenedor {
+            background: white;
+            width: 70%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #e67e22;
+        }
+
+        .logo {
+            font-size: 80px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            display: block;
+            width: 90%;
+            margin: 10px auto;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: #3498db;
+            color: white;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        #resultado {
+            font-weight: bold;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- PANTALLA DE INICIO -->
+<div class="pantalla activa" id="inicio">
+    <div class="contenedor">
+        <div class="logo">🌐</div>
+        <h1>QUIZ HTML</h1>
+        <p>Aprende etiquetas HTML jugando</p>
+        <button onclick="iniciarJuego()">▶ Iniciar Juego</button>
+    </div>
+</div>
+
+<!-- PANTALLA DEL JUEGO -->
+<div class="pantalla" id="juego">
+    <div class="contenedor">
+        <h2 id="pregunta"></h2>
+
+        <button onclick="verificarRespuesta(0)" id="op0"></button>
+        <button onclick="verificarRespuesta(1)" id="op1"></button>
+        <button onclick="verificarRespuesta(2)" id="op2"></button>
+        <button onclick="verificarRespuesta(3)" id="op3"></button>
+
+        <p id="resultado"></p>
+        <p>Puntaje: <span id="puntaje">0</span>/15</p>
+    </div>
+</div>
+
+<!-- PANTALLA FINAL -->
+<div class="pantalla" id="final">
+    <div class="contenedor">
+        <h1>🎉 Juego terminado</h1>
+        <p id="puntajeFinal"></p>
+        <button onclick="location.reload()">🔄 Volver a jugar</button>
+    </div>
+</div>
+
+<script>
+    const preguntas = [
+        { p: "¿Qué etiqueta crea un encabezado principal?", o: ["<p>", "<h1>", "<strong>", "<h2>"], r: 1 },
+        { p: "¿Qué etiqueta se usa para párrafos?", o: ["<br>", "<p>", "<li>", "<h1>"], r: 1 },
+        { p: "¿Qué etiqueta inserta una imagen?", o: ["<a>", "<img>", "<src>", "<picture>"], r: 1 },
+        { p: "¿Qué etiqueta crea un enlace?", o: ["<link>", "<url>", "<a>", "<href>"], r: 2 },
+        { p: "¿Para qué sirve <br>?", o: ["Separar párrafos", "Salto de línea", "Negritas", "Imagen"], r: 1 },
+        { p: "¿Qué etiqueta pone texto en negrita?", o: ["<b>", "<em>", "<strong>", "<mark>"], r: 2 },
+        { p: "¿Qué etiqueta pone texto en cursiva?", o: ["<i>", "<strong>", "<em>", "<u>"], r: 2 },
+        { p: "¿Qué etiqueta crea una lista desordenada?", o: ["<ol>", "<ul>", "<li>", "<list>"], r: 1 },
+        { p: "¿Qué etiqueta define un elemento de lista?", o: ["<ul>", "<ol>", "<li>", "<td>"], r: 2 },
+        { p: "¿Qué etiqueta crea una lista numerada?", o: ["<ul>", "<ol>", "<li>", "<num>"], r: 1 },
+        { p: "¿Qué etiqueta crea una tabla?", o: ["<tr>", "<td>", "<table>", "<tab>"], r: 2 },
+        { p: "¿Qué etiqueta define una fila de tabla?", o: ["<td>", "<row>", "<tr>", "<th>"], r: 2 },
+        { p: "¿Qué etiqueta define una celda?", o: ["<cell>", "<tr>", "<td>", "<col>"], r: 2 },
+        { p: "¿Qué etiqueta muestra una línea horizontal?", o: ["<line>", "<hr>", "<br>", "<border>"], r: 1 },
+        { p: "¿Qué etiqueta se usa para subtítulos?", o: ["<p>", "<h2>", "<h1>", "<strong>"], r: 1 }
+    ];
+
+    let indice = 0;
+    let puntaje = 0;
+
+    function iniciarJuego() {
+        document.getElementById("inicio").classList.remove("activa");
+        document.getElementById("juego").classList.add("activa");
+        mostrarPregunta();
+    }
+
+    function mostrarPregunta() {
+        document.getElementById("pregunta").textContent = preguntas[indice].p;
+        for (let i = 0; i < 4; i++) {
+            document.getElementById("op" + i).textContent = preguntas[indice].o[i];
+        }
+    }
+
+    function verificarRespuesta(opcion) {
+        if (opcion === preguntas[indice].r) {
+            document.getElementById("resultado").textContent = "✅ Correcto";
+            puntaje++;
+        } else {
+            document.getElementById("resultado").textContent = "❌ Incorrecto";
+        }
+
+        document.getElementById("puntaje").textContent = puntaje;
+        indice++;
+
+        if (indice < preguntas.length) {
+            setTimeout(() => {
+                document.getElementById("resultado").textContent = "";
+                mostrarPregunta();
+            }, 800);
+        } else {
+            finalizarJuego();
+        }
+    }
+
+    function finalizarJuego() {
+        document.getElementById("juego").classList.remove("activa");
+        document.getElementById("final").classList.add("activa");
+        document.getElementById("puntajeFinal").textContent =
+            "Tu puntaje final es: " + puntaje + " de 15";
+    }
+</script>
+
+</body>
+</html>
